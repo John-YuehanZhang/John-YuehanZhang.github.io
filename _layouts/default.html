@@ -1,0 +1,65 @@
+---
+layout: compress
+---
+
+{% include base_path %}
+
+{% if site.site_closed %}
+{% comment %}
+  Site closed (site_closed: true in _config.yml, 2026-11-08): every page that
+  uses this layout is only the avatar, which links to /plan/. The page content,
+  the author profile and the footer are not output at all, so nothing from
+  _pages/about.md reaches the built site. /plan/ and /plan/setup/ use
+  _layouts/plan.html and are unaffected. Set site_closed to false to reopen.
+  The avatar is the local copy assets/images/profile.jpg (same bytes as the
+  raw.githubusercontent URL in _config.yml), so the closed page needs nothing
+  from other hosts.
+{% endcomment %}
+<!doctype html>
+<html lang="{{ site.locale | slice: 0,2 }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site.title | escape }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/favicon.svg' | relative_url }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/images/favicon-32x32.png' | relative_url }}">
+    <style>
+      html, body { height: 100%; margin: 0; background: #fff; }
+      body { display: flex; align-items: center; justify-content: center; }
+      .closed-avatar { display: block; line-height: 0; border-radius: 50%; }
+      .closed-avatar img { display: block; width: 160px; height: 160px; border-radius: 50%; object-fit: cover; }
+      .closed-avatar:focus-visible { outline: 3px solid #4a7bd0; outline-offset: 4px; }
+    </style>
+  </head>
+  <body>
+    <a class="closed-avatar" href="{{ '/plan/' | relative_url }}" aria-label="Plan"><img src="{{ '/assets/images/profile.jpg' | relative_url }}" alt="" width="160" height="160"></a>
+    {% comment %} entry.js only forgets an expired "remember this device" record here (no data-target, so no click handler). {% endcomment %}
+    <script defer src="{{ '/assets/plan/entry.js' | relative_url }}"></script>
+  </body>
+</html>
+{% else %}
+<!doctype html>
+<html lang="{{ site.locale | slice: 0,2 }}" class="no-js"{% if site.site_theme == "dark" %} data-theme="dark"{% endif %}>
+  <head>
+    {% include head.html %}
+    {% include head/custom.html %}
+  </head>
+
+  <body>
+
+    {% include browser-upgrade.html %}
+
+    {{ content }}
+
+    <div class="page__footer">
+      <footer>
+        {% include footer/custom.html %}
+        {% include footer.html %}
+      </footer>
+    </div>
+
+    {% include scripts.html %}
+
+  </body>
+</html>
+{% endif %}
