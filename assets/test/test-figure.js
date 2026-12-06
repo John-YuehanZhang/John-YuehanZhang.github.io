@@ -18,14 +18,18 @@
   "use strict";
 
   var NS = "http://www.w3.org/2000/svg";
-  // Colour-blind safe (Paul Tol "bright"): blue / yellow / purple, plus shape cues;
-  // red (Tol "vibrant") only for the odd-colour marker.
+  // X red, Z blue: the usual convention of surface-code figures (light fills,
+  // dark accents for letters and outlines); mixed checks light purple. Nothing
+  // else in the figure is red or blue: the odd-basis marker is an amber ring
+  // with a black edge, data points are black, extra points white with a black
+  // outline. Shape cues (letters, dashes, half-discs, rings) stay as before.
   var COL = {
-    X: { fill: "#4477AA", stroke: "#224466" },
-    Z: { fill: "#CCBB44", stroke: "#7A6F1E" },
-    M: { fill: "#AA3377", stroke: "#5E1C42" }
+    X: { fill: "#FF9999", stroke: "#CC0000" },
+    Z: { fill: "#99CCFF", stroke: "#003366" },
+    M: { fill: "#E1D5E7", stroke: "#9673A6" }
   };
-  var ODD = "#CC3311";
+  var CHECK_OPACITY = 0.9;  // nearly opaque, so overlapping checks still show
+  var ODD = "#E69F00", ODD_EDGE = "#000000";
 
   var LABEL_PX = 15;        // patch labels, on screen
   var MIN_LETTER_PX = 9;    // smaller letters are not drawn
@@ -199,6 +203,7 @@
       // Markers with a minimum on-screen size.
       var rOdd = Math.max(0.72, 4.5 / k), wOdd = Math.max(0.16, 2.2 / k);
       live.odd.forEach(function (c) { c.setAttribute("r", fmt(rOdd)); c.setAttribute("stroke-width", fmt(wOdd)); });
+      live.oddEdge.forEach(function (c) { c.setAttribute("r", fmt(rOdd)); c.setAttribute("stroke-width", fmt(wOdd + Math.max(0.08, 1.4 / k))); });
       var rFix = Math.max(0.95, rOdd + 2.2 / k), wFix = Math.max(0.09, 1.2 / k);
       live.fixed.forEach(function (c) {
         c.setAttribute("r", fmt(rFix)); c.setAttribute("stroke-width", fmt(wFix));
@@ -317,9 +322,11 @@
       }
 
       var gPatch = el("g", { "class": "tf-patches" }, root);
+      // outlines of the earlier checks and the unused path points lie above the
+      // (nearly opaque) faces, so that they stay visible where a face covers them
+      var gChk = el("g", { "class": "tf-checks" }, root);
       var gOrig = el("g", { "class": "tf-orig" }, root);
       var gPath = el("g", { "class": "tf-path" }, root);
-      var gChk = el("g", { "class": "tf-checks" }, root);
       var gAux = el("g", { "class": "tf-aux" }, root);
       var gQ = el("g", { "class": "tf-qubits" }, root);
       var gMark = el("g", { "class": "tf-marks" }, root);
@@ -327,7 +334,7 @@
       var gBasis = el("g", { "class": "tf-basis-g", "font-size": BASIS_U }, root);
       var gCorner = el("g", { "class": "tf-corner-g", "font-size": CORNER_U }, root);
       var gLbl = el("g", { "class": "tf-labels" }, root);
-      var labels = [], odd = [], fixed = [];
+      var labels = [], odd = [], oddEdge = [], fixed = [];
 
       function sig(c) {
         var f = function (l) { return (l || []).map(function (q) { return num(q[0]) + ":" + num(q[1]); }).sort().join(";"); };
@@ -386,7 +393,7 @@
           var seen = {}, upts = [];
           pts.forEach(function (p) { var k = key(p[0], p[1]); if (!seen[k]) { seen[k] = 1; upts.push(p); } });
           var shape = checkShape(gChk, upts, occupied, {
-            fill: COL[kind].fill, "fill-opacity": kind === "M" ? 0.6 : 0.5,
+            fill: COL[kind].fill, "fill-opacity": CHECK_OPACITY,
             stroke: long ? "#000000" : COL[kind].stroke,
             "stroke-width": long ? 0.22 : isNew ? 0.14 : 0.07,
             "stroke-dasharray": long ? "0.6 0.35" : "none",
@@ -404,7 +411,7 @@
               var dx = c0[0] - p[0], dy = c0[1] - p[1];
               var dist = Math.sqrt(dx * dx + dy * dy) || 1;
               var t = Math.min(0.88, 0.8 * dist) / dist;
-              txt(gCorner, p[0] + dx * t, p[1] + dy * t, letter, { "class": "tf-corner", "text-anchor": "middle", "dominant-baseline": "central" });
+              txt(gCorner, p[0] + dx * t, p[1] + dy * t, letter, { "class": "tf-corner tf-corner--" + letter, "text-anchor": "middle", "dominant-baseline": "central" });
             });
           }
           shape.node.setAttribute("data-w", String(upts.length));
@@ -412,8 +419,7 @@
 
         if (opts.aux) {
           aux.forEach(function (q) {
-            el("rect", { x: X(q) - 0.22, y: Y(q) - 0.22, width: 0.44, height: 0.44, fill: "#777777",
-              transform: "rotate(45 " + X(q) + " " + Y(q) + ")" }, gAux);
+            el("circle", { cx: X(q), cy: Y(q), r: 0.22, fill: "#FFFFFF", stroke: "#000000", "stroke-width": 0.08 }, gAux);
           });
         }
       }
@@ -421,7 +427,7 @@
       // Patch data qubits.
       patches.forEach(function (p) {
         (p.data || []).forEach(function (q) {
-          el("circle", { cx: X(q), cy: Y(q), r: 0.26, fill: "#222222" }, gQ);
+          el("circle", { cx: X(q), cy: Y(q), r: 0.26, fill: "#000000" }, gQ);
         });
       });
 
@@ -435,19 +441,20 @@
           var b = c[2] === "X" ? "X" : "Z";
           var cx = X(c), cy = Y(c);
           if (b !== major) {
+            oddEdge.push(el("circle", { cx: cx, cy: cy, r: 0.72, fill: "none", stroke: ODD_EDGE, "stroke-width": 0.3, "class": "tf-odd-edge" }, gMark));
             odd.push(el("circle", { cx: cx, cy: cy, r: 0.72, fill: "none", stroke: ODD, "stroke-width": 0.2, "class": "tf-odd" }, gMark));
           }
           if (num(c[3]) & 2) {
             fixed.push(el("circle", { cx: cx, cy: cy, r: 0.95, fill: "none", stroke: "#000000", "stroke-width": 0.09,
               "class": "tf-fixed" }, gMark));
           }
-          el("circle", { cx: cx, cy: cy, r: SITE_R, fill: COL[b].fill, stroke: COL[b].stroke, "stroke-width": 0.14,
+          el("circle", { cx: cx, cy: cy, r: SITE_R, fill: COL[b].stroke, stroke: "#FFFFFF", "stroke-width": 0.1,
             "class": "tf-site tf-site--" + b }, gDots);
           el("circle", { cx: cx, cy: cy, r: SITE_R, fill: "#FFFFFF", stroke: COL[b].stroke, "stroke-width": 0.16 }, gBasis);
-          txt(gBasis, cx, cy, b, { "class": "tf-basis", "text-anchor": "middle", "dominant-baseline": "central" });
+          txt(gBasis, cx, cy, b, { "class": "tf-basis tf-basis--" + b, "text-anchor": "middle", "dominant-baseline": "central" });
         });
       }
-      live = { gBasis: gBasis, gDots: gDots, gCorner: gCorner, gLbl: gLbl, labels: labels, odd: odd, fixed: fixed,
+      live = { gBasis: gBasis, gDots: gDots, gCorner: gCorner, gLbl: gLbl, labels: labels, odd: odd, oddEdge: oddEdge, fixed: fixed,
         placeLabel: placeLabel };
       fit();
     }
@@ -459,30 +466,31 @@
   function swatch(kind) {
     var s = el("svg", { width: 28, height: 18, viewBox: "0 0 28 18", "aria-hidden": "true" });
     if (kind === "X" || kind === "Z" || kind === "M") {
-      el("rect", { x: 3, y: 2, width: 22, height: 14, fill: COL[kind].fill, "fill-opacity": 0.55, stroke: COL[kind].stroke, "stroke-width": 1 }, s);
-      if (kind === "M") { txt(s, 9, 10, "X", { "class": "tf-sw-letter", "text-anchor": "middle", "dominant-baseline": "central" });
-        txt(s, 19, 10, "Z", { "class": "tf-sw-letter", "text-anchor": "middle", "dominant-baseline": "central" }); }
+      el("rect", { x: 3, y: 2, width: 22, height: 14, fill: COL[kind].fill, "fill-opacity": CHECK_OPACITY, stroke: COL[kind].stroke, "stroke-width": 1 }, s);
+      if (kind === "M") { txt(s, 9, 10, "X", { "class": "tf-sw-letter tf-sw-letter--X", "text-anchor": "middle", "dominant-baseline": "central" });
+        txt(s, 19, 10, "Z", { "class": "tf-sw-letter tf-sw-letter--Z", "text-anchor": "middle", "dominant-baseline": "central" }); }
     } else if (kind === "w2") {
-      el("path", { d: "M4,14 A10,10 0 0 1 24,14 Z", fill: COL.Z.fill, "fill-opacity": 0.55, stroke: COL.Z.stroke, "stroke-width": 1 }, s);
+      el("path", { d: "M4,14 A10,10 0 0 1 24,14 Z", fill: COL.Z.fill, "fill-opacity": CHECK_OPACITY, stroke: COL.Z.stroke, "stroke-width": 1 }, s);
     } else if (kind === "long") {
-      el("rect", { x: 3, y: 2, width: 22, height: 14, fill: COL.X.fill, "fill-opacity": 0.5, stroke: "#000", "stroke-width": 1.6, "stroke-dasharray": "4 2.5" }, s);
+      el("rect", { x: 3, y: 2, width: 22, height: 14, fill: COL.X.fill, "fill-opacity": CHECK_OPACITY, stroke: "#000", "stroke-width": 1.6, "stroke-dasharray": "4 2.5" }, s);
     } else if (kind === "data") {
-      el("circle", { cx: 14, cy: 9, r: 3.5, fill: "#222" }, s);
+      el("circle", { cx: 14, cy: 9, r: 3.5, fill: "#000" }, s);
     } else if (kind === "bX" || kind === "bZ") {
       var b = kind === "bX" ? "X" : "Z";
-      el("circle", { cx: 8, cy: 9, r: 5, fill: COL[b].fill, stroke: COL[b].stroke, "stroke-width": 1.2 }, s);
+      el("circle", { cx: 8, cy: 9, r: 5, fill: COL[b].stroke, stroke: "#fff", "stroke-width": 1 }, s);
       el("circle", { cx: 21, cy: 9, r: 6.5, fill: "#fff", stroke: COL[b].stroke, "stroke-width": 1.4 }, s);
-      txt(s, 21, 9.5, b, { "class": "tf-sw-letter", "text-anchor": "middle", "dominant-baseline": "central" });
+      txt(s, 21, 9.5, b, { "class": "tf-sw-letter tf-sw-letter--" + b, "text-anchor": "middle", "dominant-baseline": "central" });
     } else if (kind === "odd") {
-      el("circle", { cx: 14, cy: 9, r: 7.5, fill: "none", stroke: ODD, "stroke-width": 2.4 }, s);
-      el("circle", { cx: 14, cy: 9, r: 4, fill: COL.Z.fill, stroke: COL.Z.stroke, "stroke-width": 1 }, s);
+      el("circle", { cx: 14, cy: 9, r: 7.2, fill: "none", stroke: ODD_EDGE, "stroke-width": 3.6 }, s);
+      el("circle", { cx: 14, cy: 9, r: 7.2, fill: "none", stroke: ODD, "stroke-width": 2.2 }, s);
+      el("circle", { cx: 14, cy: 9, r: 4, fill: COL.Z.stroke, stroke: "#fff", "stroke-width": 0.8 }, s);
     } else if (kind === "fixed") {
       el("circle", { cx: 14, cy: 9, r: 8.2, fill: "none", stroke: "#000", "stroke-width": 1, "stroke-dasharray": "2.5 1.5" }, s);
-      el("circle", { cx: 14, cy: 9, r: 4, fill: COL.X.fill, stroke: COL.X.stroke, "stroke-width": 1 }, s);
+      el("circle", { cx: 14, cy: 9, r: 4, fill: COL.X.stroke, stroke: "#fff", "stroke-width": 0.8 }, s);
     } else if (kind === "unused") {
       el("circle", { cx: 14, cy: 9, r: 3.5, fill: "none", stroke: "#999", "stroke-width": 1, "stroke-dasharray": "2 1.5" }, s);
     } else if (kind === "aux") {
-      el("rect", { x: 11, y: 6, width: 6, height: 6, fill: "#777", transform: "rotate(45 14 9)" }, s);
+      el("circle", { cx: 14, cy: 9, r: 3.6, fill: "#fff", stroke: "#000", "stroke-width": 1.2 }, s);
     } else if (kind === "patch") {
       el("rect", { x: 2, y: 2, width: 24, height: 14, rx: 2, fill: "#E4E4E4", stroke: "#8A8A8A", "stroke-width": 1 }, s);
     } else if (kind === "orig") {
