@@ -239,3 +239,7 @@
   .tr-figtools { font-size: 0.78em; }
   .tr-decide button { font-size: 1.1em; }
 }
+
+/* link between /test/ and /test/add/ */
+.tr-add-link { font-size: 0.85em; margin-right: 0.8em; white-space: nowrap; }
+.tr-add-title { margin-right: 0.8em; }

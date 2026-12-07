@@ -1,0 +1,105 @@
+---
+permalink: /test/add/
+title: "新增测试用例筛选"
+layout: plan
+sitemap: false
+---
+
+{% comment %} The plan layout loads only main.css and plan.css; this page adds its own sheet. {% endcomment %}
+<link rel="stylesheet" href="{{ '/assets/test/test.css' | relative_url }}">
+
+<div id="test-app" class="tr-app" data-prefix="test_review_add/" data-vault="{{ '/assets/plan/vault.json' | relative_url }}">
+
+  <form id="pq-lock" class="pq-lock" autocomplete="off">
+    <label for="pq-password">请输入密码</label>
+    <div class="pq-lock__row">
+      <input id="pq-password" type="password" autocomplete="current-password" required>
+      <button type="submit" id="pq-unlock">进入</button>
+    </div>
+    <label class="pq-remember"><input type="checkbox" id="pq-remember" checked> 在这台设备上 24 小时内不用再输密码</label>
+    <p id="pq-lock-msg" class="pq-msg" role="status"></p>
+  </form>
+
+  <div id="tr-board" class="tr-board" hidden>
+    <div class="tr-top">
+      <a href="{{ '/test/' | relative_url }}" class="tr-add-link">← 现有测试集</a>
+      <strong class="tr-add-title">新增测试题（候选）</strong>
+      <span id="tr-progress" class="tr-progress" role="status"></span>
+      <span class="tr-spacer"></span>
+      <button type="button" id="tr-save" class="tr-save" aria-live="polite"></button>
+      <button type="button" id="tr-export" class="pq-btn-plain">导出结果</button>
+      <button type="button" id="tr-lock-btn" class="pq-btn-plain">锁定</button>
+    </div>
+    <p id="tr-msg" class="pq-msg" role="status"></p>
+
+    <div class="tr-filters" role="group" aria-label="筛选">
+      <label>状态 <select id="tr-f-status">
+        <option value="all">全部</option>
+        <option value="todo">未看</option>
+        <option value="keep">保留</option>
+        <option value="drop">删掉</option>
+      </select></label>
+      <label>d <select id="tr-f-d"></select></label>
+      <label>N <select id="tr-f-n"></select></label>
+      <label>类别 <select id="tr-f-cls"></select></label>
+      <label><span id="tr-f-ref-t"></span> <select id="tr-f-ref"></select></label>
+    </div>
+
+    <div class="tr-nav">
+      <button type="button" id="tr-prev">← 上一个</button>
+      <span id="tr-pos" class="tr-pos"></span>
+      <button type="button" id="tr-next">下一个 →</button>
+      <button type="button" id="tr-next-todo">下一个未看 (N)</button>
+      <label class="tr-jump">跳到 <input type="text" id="tr-jump" placeholder="序号或实例名，回车" autocomplete="off" spellcheck="false" aria-label="跳到：当前筛选下的序号，或实例名"></label>
+    </div>
+
+    <div class="tr-main">
+      <section class="tr-figure-wrap" aria-label="构造图">
+        <div class="tr-figtools">
+          <label><input type="checkbox" id="tr-o-orig"> <span id="tr-o-orig-t"></span></label>
+          <label><input type="checkbox" id="tr-o-aux"> <span id="tr-o-aux-t"></span></label>
+          <label><input type="checkbox" id="tr-o-input"> <span id="tr-o-input-t"></span></label>
+          <span class="tr-spacer"></span>
+          <button type="button" id="tr-zoom-out" aria-label="缩小">−</button>
+          <button type="button" id="tr-zoom-in" aria-label="放大">+</button>
+          <button type="button" id="tr-fit">适应窗口</button>
+        </div>
+        <p id="tr-fig-msg" class="tr-fig-msg" role="status"></p>
+        <div id="tr-figure" class="tr-figure" tabindex="-1"></div>
+      </section>
+
+      <aside id="tr-side" class="tr-side" aria-label="判定与信息">
+        <div class="tr-head">
+          <h2 id="tr-key" class="tr-key"></h2>
+          <p id="tr-verdict" class="tr-verdict"></p>
+        </div>
+        <div class="tr-decide">
+          <button type="button" id="tr-keep" class="tr-btn-keep">保留 <kbd>K</kbd></button>
+          <button type="button" id="tr-drop" class="tr-btn-drop">删掉 <kbd>D</kbd></button>
+        </div>
+        <div class="tr-undos">
+          <button type="button" id="tr-undo-last" class="pq-btn-plain">撤销上一个 <kbd>U</kbd></button>
+          <button type="button" id="tr-undo" class="pq-btn-plain">撤销这个</button>
+        </div>
+        <p id="tr-decide-msg" class="tr-decide-msg" role="status"></p>
+        <div id="tr-notes" class="tr-notes"></div>
+        <p id="tr-summary" class="tr-summary"></p>
+        <dl id="tr-facts" class="tr-facts"></dl>
+        <details id="tr-legend-box" class="tr-legend-box" open>
+          <summary>图例</summary>
+          <ul id="tr-legend" class="tr-legend" aria-label="图例"></ul>
+        </details>
+        <p class="tr-keys">快捷键：K 或 1 保留 · D 或 2 删掉 · U 撤销上一个 · ← → 上一个 / 下一个 · N 下一个未看</p>
+      </aside>
+    </div>
+  </div>
+
+  <noscript><p>这个页面需要启用 JavaScript。</p></noscript>
+</div>
+
+<script src="{{ '/assets/plan/plan-crypto.js' | relative_url }}"></script>
+<script src="{{ '/assets/plan/plan-github.js' | relative_url }}"></script>
+<script src="{{ '/assets/plan/plan-remember.js' | relative_url }}"></script>
+<script src="{{ '/assets/test/test-github.js' | relative_url }}"></script>
+<script src="{{ '/assets/test/test-figure.js' | relative_url }}"></script>
+<script src="{{ '/assets/test/test.js' | relative_url }}"></script>

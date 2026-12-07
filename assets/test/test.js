@@ -27,7 +27,7 @@
   var F = window.TestFigure;
 
   var DECISIONS = "decisions.json";
-  var LS_KEY = "tr-decisions-v1";   // local mirror: index version, instance keys and verdicts only
+  var LS_KEY = "tr-decisions-v1" + (window.TestGitHub && window.TestGitHub.PREFIX && window.TestGitHub.PREFIX !== "test_review/" ? ":" + window.TestGitHub.PREFIX : "");   // local mirror: index version, instance keys and verdicts only
   var SAVE_DELAY_MS = 800;
   var RETRY_DELAY_MS = 15000;
   var PREFETCH = 2;

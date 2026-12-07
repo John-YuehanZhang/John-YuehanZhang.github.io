@@ -12,7 +12,9 @@
 
   var API = "https://api.github.com";
   var BRANCH = "review-data";
-  var PREFIX = "test_review/";
+  // the data directory: test_review/ by default; a page may name another one (data-prefix on #test-app)
+  var APP = document.getElementById("test-app");
+  var PREFIX = (APP && /^[a-z_]+\/$/.test(APP.getAttribute("data-prefix") || "") && APP.getAttribute("data-prefix")) || "test_review/";
   var G = window.PlanGitHub;
   var C = window.PlanCrypto;
 
