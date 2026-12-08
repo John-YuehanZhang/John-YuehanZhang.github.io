@@ -1,0 +1,91 @@
+---
+permalink: /test/codex/
+title: "构造对比"
+layout: plan
+sitemap: false
+---
+
+{% comment %} Two constructions of the same instance side by side; the data is private (see assets/test/compare.js). {% endcomment %}
+<link rel="stylesheet" href="{{ '/assets/test/test.css' | relative_url }}">
+
+<div id="test-app" class="tr-app" data-prefix="test_compare/" data-who="codex" data-vault="{{ '/assets/plan/vault.json' | relative_url }}">
+
+  <form id="pq-lock" class="pq-lock" autocomplete="off">
+    <label for="pq-password">请输入密码</label>
+    <div class="pq-lock__row">
+      <input id="pq-password" type="password" autocomplete="current-password" required>
+      <button type="submit" id="pq-unlock">进入</button>
+    </div>
+    <label class="pq-remember"><input type="checkbox" id="pq-remember" checked> 在这台设备上 24 小时内不用再输密码</label>
+    <p id="pq-lock-msg" class="pq-msg" role="status"></p>
+  </form>
+
+  <div id="tr-board" class="tr-board" hidden>
+    <div class="tr-top">
+      <a href="{{ '/test/' | relative_url }}" class="tr-add-link">← 测试集</a>
+      <a href="{{ '/test/opus/' | relative_url }}" class="tr-add-link cp-who" data-who="opus">opus</a>
+      <a href="{{ '/test/fable/' | relative_url }}" class="tr-add-link cp-who" data-who="fable">fable</a>
+      <a href="{{ '/test/codex/' | relative_url }}" class="tr-add-link cp-who" data-who="codex">codex</a>
+      <span id="cp-pos" class="tr-progress" role="status"></span>
+      <span class="tr-spacer"></span>
+      <button type="button" id="tr-lock-btn" class="pq-btn-plain">锁定</button>
+    </div>
+    <p id="tr-msg" class="pq-msg" role="status"></p>
+
+    <div class="tr-filters" role="group" aria-label="筛选">
+      <label>d <select id="cp-f-d"></select></label>
+      <label>N <select id="cp-f-n"></select></label>
+      <label>类别 <select id="cp-f-cls"></select></label>
+      <label><span id="cp-f-same-t"></span> <select id="cp-f-same"></select></label>
+    </div>
+
+    <div class="tr-nav">
+      <button type="button" id="cp-prev">← 上一个</button>
+      <span id="cp-idx" class="tr-pos"></span>
+      <button type="button" id="cp-next">下一个 →</button>
+      <label class="tr-jump">跳到 <input type="text" id="cp-jump" placeholder="序号或实例名，回车" autocomplete="off" spellcheck="false" aria-label="跳到：当前筛选下的序号，或实例名"></label>
+      <span class="tr-spacer"></span>
+      <label><input type="checkbox" id="cp-o-orig"> <span id="cp-o-orig-t"></span></label>
+      <label><input type="checkbox" id="cp-o-aux"> <span id="cp-o-aux-t"></span></label>
+      <button type="button" id="cp-zoom-out" aria-label="缩小">−</button>
+      <button type="button" id="cp-zoom-in" aria-label="放大">+</button>
+      <button type="button" id="cp-fit">适应窗口</button>
+    </div>
+
+    <div class="cp-head">
+      <h2 id="cp-key" class="tr-key"></h2>
+      <p id="cp-summary" class="tr-summary"></p>
+    </div>
+    <p id="cp-note" class="cp-note" role="status"></p>
+
+    <div class="cp-main">
+      <section class="cp-col" aria-labelledby="cp-title-a">
+        <h3 id="cp-title-a" class="cp-title"></h3>
+        <p id="cp-stat-a" class="cp-stat"></p>
+        <p id="cp-msg-a" class="tr-fig-msg" role="status"></p>
+        <div id="cp-fig-a" class="tr-figure cp-figure" tabindex="-1"></div>
+      </section>
+      <section class="cp-col" aria-labelledby="cp-title-b">
+        <h3 id="cp-title-b" class="cp-title"></h3>
+        <p id="cp-stat-b" class="cp-stat"></p>
+        <p id="cp-msg-b" class="tr-fig-msg" role="status"></p>
+        <div id="cp-fig-b" class="tr-figure cp-figure" tabindex="-1"></div>
+      </section>
+    </div>
+
+    <details id="tr-legend-box" class="tr-legend-box" open>
+      <summary>图例</summary>
+      <ul id="tr-legend" class="tr-legend cp-legend" aria-label="图例"></ul>
+    </details>
+    <p class="tr-keys">快捷键：← → 上一个 / 下一个。两张图可以各自拖动和滚轮缩放。</p>
+  </div>
+
+  <noscript><p>这个页面需要启用 JavaScript。</p></noscript>
+</div>
+
+<script src="{{ '/assets/plan/plan-crypto.js' | relative_url }}"></script>
+<script src="{{ '/assets/plan/plan-github.js' | relative_url }}"></script>
+<script src="{{ '/assets/plan/plan-remember.js' | relative_url }}"></script>
+<script src="{{ '/assets/test/test-github.js' | relative_url }}"></script>
+<script src="{{ '/assets/test/test-figure.js' | relative_url }}"></script>
+<script src="{{ '/assets/test/compare.js' | relative_url }}"></script>

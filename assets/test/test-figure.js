@@ -29,6 +29,7 @@
     M: { fill: "#E1D5E7", stroke: "#9673A6" }
   };
   var CHECK_OPACITY = 0.9;  // nearly opaque, so overlapping checks still show
+  var RULE = "#82b366";   // highlight green (the CircLS paper convention): a check the grader does not allow
   var ODD = "#E69F00", ODD_EDGE = "#000000";
 
   var LABEL_PX = 15;        // patch labels, on screen
@@ -392,12 +393,14 @@
           // dedupe identical points (one point may be listed in both X and Z)
           var seen = {}, upts = [];
           pts.forEach(function (p) { var k = key(p[0], p[1]); if (!seen[k]) { seen[k] = 1; upts.push(p); } });
+          // a check the grader does not allow: more than 4 qubits, or qubits more than 4 apart in x or y
+          var rule = upts.length > 4 || x1 - x0 > 4.01 || y1 - y0 > 4.01;
           var shape = checkShape(gChk, upts, occupied, {
             fill: COL[kind].fill, "fill-opacity": CHECK_OPACITY,
-            stroke: long ? "#000000" : COL[kind].stroke,
-            "stroke-width": long ? 0.22 : isNew ? 0.14 : 0.07,
-            "stroke-dasharray": long ? "0.6 0.35" : "none",
-            "class": "tf-check tf-check--" + kind + (long ? " tf-long" : "")
+            stroke: rule ? RULE : long ? "#000000" : COL[kind].stroke,
+            "stroke-width": rule ? 0.36 : long ? 0.22 : isNew ? 0.14 : 0.07,
+            "stroke-dasharray": rule ? "none" : long ? "0.6 0.35" : "none",
+            "class": "tf-check tf-check--" + kind + (long ? " tf-long" : "") + (rule ? " tf-rule" : "")
           });
           if (kind === "M") {
             // Corner letters sit between the site circle and the inside of the shape.
@@ -471,6 +474,8 @@
         txt(s, 19, 10, "Z", { "class": "tf-sw-letter tf-sw-letter--Z", "text-anchor": "middle", "dominant-baseline": "central" }); }
     } else if (kind === "w2") {
       el("path", { d: "M4,14 A10,10 0 0 1 24,14 Z", fill: COL.Z.fill, "fill-opacity": CHECK_OPACITY, stroke: COL.Z.stroke, "stroke-width": 1 }, s);
+    } else if (kind === "rule") {
+      el("rect", { x: 3, y: 2, width: 22, height: 14, fill: COL.X.fill, "fill-opacity": CHECK_OPACITY, stroke: RULE, "stroke-width": 2.8 }, s);
     } else if (kind === "long") {
       el("rect", { x: 3, y: 2, width: 22, height: 14, fill: COL.X.fill, "fill-opacity": CHECK_OPACITY, stroke: "#000", "stroke-width": 1.6, "stroke-dasharray": "4 2.5" }, s);
     } else if (kind === "data") {

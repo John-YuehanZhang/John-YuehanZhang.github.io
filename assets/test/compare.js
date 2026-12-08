@@ -22,7 +22,7 @@
 
   var PREFETCH = 2;
   var LS_LEGEND = "tr-legend-open";
-  var LEGEND_KINDS = ["patch", "data", "bX", "bZ", "odd", "fixed", "X", "Z", "M", "w2", "long", "unused", "orig", "aux"];
+  var LEGEND_KINDS = ["patch", "data", "bX", "bZ", "odd", "fixed", "X", "Z", "M", "w2", "long", "rule", "unused", "orig", "aux"];
 
   var app = document.getElementById("test-app");
   var WHO = app.getAttribute("data-who") || "";
