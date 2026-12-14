@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB PPM notebook 小图预览：接上 LPU、制备 Bell 对</title>
+<style>
+  body { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; margin: 24px auto; max-width: 1200px; padding: 0 16px; color: #222; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  h2 { font-size: 18px; margin-top: 32px; }
+  .note { color: #555; font-size: 14px; }
+  figure { margin: 16px 0; border: 1px solid #ddd; padding: 8px; background: #fff; }
+  figure img { width: 100%; display: block; }
+  figcaption { font-size: 14px; color: #444; margin-top: 8px; }
+  table { border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+  td, th { border: 1px solid #ccc; padding: 6px 10px; vertical-align: top; }
+  blockquote { border-left: 4px solid #ccc; margin: 8px 0; padding: 4px 12px; color: #333; font-size: 14px; background: #fafafa; }
+  code { background: #f2f2f2; padding: 0 3px; }
+</style>
+</head>
+<body>
+<h1>notebook 小图预览：接上 LPU、制备 Bell 对</h1>
+<p class="note">Y₁ 测量电路（10 轮）的第 12 到 14 个时间步，stim 的 <code>detslice-with-ops-svg</code> 格式，约 0.17 MB。这是准备放进 notebook、替换原来那张 4.7 MB 整图 PNG 的小图。</p>
+
+<figure>
+  <img src="bb_ppm_y1_ticks12-14.svg" alt="Y1 circuit, ticks 12 to 14">
+  <figcaption>左上：第 12 步；右上：第 13 步；左下：第 14 步。每一格里，上方的大方阵是 gross code 的 288 个比特（数据比特和 check 比特），下方的小方阵是 LPU 的 90 个比特。</figcaption>
+</figure>
+
+<h2>怎么看这张图</h2>
+<table>
+  <tr><th>时间步</th><th>发生了什么</th><th>在图上的样子</th></tr>
+  <tr><td>第 12 步</td><td>LPU 的 47 个边比特在 Z 基复位</td><td>下方小方阵里的 47 个 R</td></tr>
+  <tr><td>第 13 步</td><td>第一轮合并码的 check 比特复位：gross code 的 144 个 check 比特和 LPU 的 42 个 check 比特在 X 基复位，Bell 对的另一半 377 在 Z 基复位</td><td>上方 144 个、下方 42 个 R<sub>X</sub>；下方最右下角那个不带 X 的 R 就是 377</td></tr>
+  <tr><td>第 14 步</td><td>第一层双比特门：11 个 CX 和 11 个 CZ 把 vertex check 比特接到 gross code 的数据比特上；另有一个从 342 到 377 的 CNOT，制备合并 vertex check 的 Bell 对</td><td>长弧线是 vertex check 到数据比特的门（gross code 的连线是非局域的，所以画出来是长弧线）；右下角那条红色带子连着的就是 342 和 377</td></tr>
+</table>
+<p><b>红色标记</b>是 342/377 这个合并 vertex check 的第一个 detector 在每一步对应的 X 型区域：第 13 步只在 342 上（它刚在 X 基复位），第 14 步经过 342 到 377 的 CNOT 后变成 342 和 377 两个比特上的 X⊗X，说明 Bell 对建立起来了。为了让图看得清，我只画了这一个 detector 的区域。</p>
+
+<h2>如果不加这个过滤</h2>
+<p>stim 默认会把电路里全部 2,300 个 detector 的区域都画出来，结果是下面这样，基本看不清（约 0.68 MB）：</p>
+<figure>
+  <img src="bb_ppm_y1_ticks12-14_all_detectors.svg" alt="Same ticks with all detector slices">
+  <figcaption>同样的第 12 到 14 步，不加过滤。</figcaption>
+</figure>
+
+<h2>准备放进 notebook 的英文说明（草稿）</h2>
+<blockquote><b>LPU attach and Bell-pair preparation (ticks 12–14 of the ten-round Y₁ circuit).</b> Top: the 288 qubits of the gross code; bottom: the 90 LPU qubits. Tick 12 resets the 47 edge qubits. Tick 13 resets the check qubits of the first merged round: the 144 gross-code checks and 42 LPU checks in the X basis, and the Bell partner 377 in the Z basis. Tick 14 is the first gate layer: 11 CX and 11 CZ from vertex checks to data qubits, and the CX from 342 to 377 that prepares the Bell pair of the merged vertex check. Red: the region of that check's first detector, X on 342 and then X⊗X on 342 and 377. The tick numbers are found from the circuit, not fixed.</blockquote>
+
+<p class="note">完整的 165 步大图在 notebook 里改成默认不生成（约 63 MB），需要时在本地打开开关生成到被 git 忽略的 <code>results/</code> 目录。</p>
+</body>
+</html>
