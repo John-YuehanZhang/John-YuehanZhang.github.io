@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Y₁ 测量的逻辑错误率：我们和论文</title>
 <style>
-  :root { color-scheme: light; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e8e8e8; --axis:#bdbdbd; --ours:#257de0; --paper:#f47230; }
-  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#2e2e2e; --axis:#5a5a5a; --ours:#338ced; --paper:#e76624; } }
+  :root { color-scheme: light; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e8e8e8; --axis:#bdbdbd; --ours:#257de0; --paper:#f47230; --t7:#00b894; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#2e2e2e; --axis:#5a5a5a; --ours:#338ced; --paper:#e76624; --t7:#00a888; } }
   body { margin:0; background:var(--surface); color:var(--ink); font-family:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif; line-height:1.6; }
   main { max-width:920px; margin:0 auto; padding:28px 16px 40px; }
   h1 { font-size:22px; margin:0 0 4px; }
@@ -21,15 +21,17 @@
 <body>
 <main>
   <h1>Y₁ 测量的逻辑错误率：我们和论文</h1>
-  <p>我们的四个点接近一条直线；论文的点越往右越陡，到 p = 0.004 时反而比我们高。</p>
-  <div class="scroll"><svg id="chart" viewBox="0 0 900 560" role="img" aria-label="对数坐标下，两组逻辑错误率随物理错误率的变化"></svg></div>
-  <table id="table"><thead><tr><th>物理错误率 p</th><th>我们</th><th>论文实测</th><th>我们 ÷ 论文</th></tr></thead><tbody></tbody></table>
+  <p>高 p 时，错误率主要看解码器的 gamma 区间：同样是我们的电路，换成论文的区间，0.004 处的错误率就从约 7% 升到约 53%。</p>
+  <div class="scroll"><svg id="chart" viewBox="0 0 930 560" role="img" aria-label="对数坐标下，两组逻辑错误率随物理错误率的变化"></svg></div>
+  <table id="table"><thead><tr><th>物理错误率 p</th><th>我们</th><th>论文实测</th><th>我们 ÷ 论文</th><th>我们的电路 + 论文的区间</th></tr></thead><tbody></tbody></table>
   <p class="note">横轴和纵轴都是对数坐标，所以直线表示错误率按 p 的固定次方增长，斜率就是次方数。<br>
+  “我们的电路 + 论文的区间”只解了一部分 shot（0.004 处是 192 个），所以误差较大。<br>
   误差棒：我们的是 95% 区间；论文的是从 arXiv:2506.03094 的 Fig. 15（矢量图）读出的误差棒，点取误差棒的中点。</p>
 </main>
 <div id="tip"></div>
 <script>
 const ours = [[.001,26,1500000,1.13e-5,2.54e-5],[.002,29,40000,4.86e-4,1.041e-3],[.003,39,3000,9.26e-3,1.773e-2],[.004,67,1000,5.23e-2,8.43e-2]].map(([p,k,n,lo,hi])=>({p,v:k/n,lo,hi,t:`${k} 个失败 / ${n.toLocaleString("en-US")} 个 shot`}));
+const table7 = [[0.001,14,236128,3.24e-05,9.95e-05],[0.003,166,2851,0.0499,0.0675],[0.004,101,192,0.453,0.598]].map(([p,k,n,lo,hi])=>({p,v:k/n,lo,hi,t:`${k} 个失败 / ${n.toLocaleString("en-US")} 个 shot`}));
 const paper = [[.001,8.03e-6,1.32e-5],[.0015,6.69e-5,8.90e-5],[.002,3.08e-4,5.08e-4],[.0025,1.32e-3,2.18e-3],[.003,7.52e-3,1.24e-2],[.0035,4.03e-2,6.38e-2],[.004,2.20e-1,2.91e-1]].map(([p,lo,hi])=>({p,v:Math.sqrt(lo*hi),lo,hi,t:""}));
 const S = "⁰¹²³⁴⁵⁶⁷⁸⁹", sup = e => (e<0?"⁻":"")+String(Math.abs(e)).split("").map(d=>S[d]).join("");
 const fmt = v => { const e = Math.floor(Math.log10(v)); return v >= .01 ? v.toPrecision(2) : (v/10**e+1e-9).toFixed(2)+" × 10"+sup(e); };
@@ -47,15 +49,16 @@ function series(d,c,name,sub){
   for(const q of d){const x=X(q.p);add("path",{d:`M${x} ${Y(q.lo)}V${Y(q.hi)}M${x-5} ${Y(q.lo)}h10M${x-5} ${Y(q.hi)}h10`,stroke:c,"stroke-width":1.5,fill:"none"});}
   for(const q of d)add("circle",{cx:X(q.p),cy:Y(q.v),r:5,fill:c,stroke:"var(--surface)","stroke-width":2});
   const z=d[d.length-1];
-  add("text",{x:X(z.p)+18,y:Y(z.v)-1,class:"name"},name);add("text",{x:X(z.p)+18,y:Y(z.v)+18},sub);
+  add("text",{x:X(z.p)+18,y:Y(z.v)-(sub?1:4),class:"name"},name);if(sub)add("text",{x:X(z.p)+18,y:Y(z.v)+18},sub);
 }
+series(table7,"var(--t7)","我们的电路 + 论文的区间","");
 series(paper,"var(--paper)","论文实测",`越来越陡：斜率 ${slope(paper[0],paper[1]).toFixed(0)} → ${slope(paper[5],paper[6]).toFixed(0)}`);
-series(ours,"var(--ours)","我们",`接近直线：斜率约 ${slope(ours[0],ours[3]).toFixed(0)}`);
-for(const [d,name] of [[paper,"论文实测"],[ours,"我们"]])for(const q of d){const h=add("circle",{cx:X(q.p),cy:Y(q.v),r:14,fill:"transparent",tabindex:0});
+series(ours,"var(--ours)","我们（自己搜的区间）",`接近直线：斜率约 ${slope(ours[0],ours[3]).toFixed(0)}`);
+for(const [d,name] of [[table7,"我们的电路 + 论文的区间"],[paper,"论文实测"],[ours,"我们"]])for(const q of d){const h=add("circle",{cx:X(q.p),cy:Y(q.v),r:14,fill:"transparent",tabindex:0});
   const show=ev=>{tip.textContent=`${name}，p = ${q.p}\nLER ${fmt(q.v)}（${fmt(q.lo)} – ${fmt(q.hi)}）${q.t?"\n"+q.t:""}`;tip.style.display="block";const r=h.getBoundingClientRect();tip.style.left=Math.min(r.right+6,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=Math.max(8,r.top-tip.offsetHeight-4)+"px";};
   h.addEventListener("pointerenter",show);h.addEventListener("focus",show);for(const e of ["pointerleave","blur"])h.addEventListener(e,()=>tip.style.display="none");}
 const body=document.querySelector("#table tbody");
-for(const q of paper){const o=ours.find(a=>a.p===q.p),tr=body.insertRow();for(const c of [String(q.p),o?fmt(o.v):"—",fmt(q.v),o?(o.v/q.v).toPrecision(2)+" 倍":"—"])tr.insertCell().textContent=c;}
+for(const q of paper){const o=ours.find(a=>a.p===q.p),z=table7.find(a=>a.p===q.p),tr=body.insertRow();for(const c of [String(q.p),o?fmt(o.v):"—",fmt(q.v),o?(o.v/q.v).toPrecision(2)+" 倍":"—",z?fmt(z.v):"—"])tr.insertCell().textContent=c;}
 </script>
 </body>
 </html>
